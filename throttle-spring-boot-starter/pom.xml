@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright 2026 the original author or authors.
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     https://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.dingzihang</groupId>
+        <artifactId>throttle</artifactId>
+        <version>0.1.0</version>
+    </parent>
+
+    <artifactId>throttle-spring-boot-starter</artifactId>
+    <packaging>jar</packaging>
+
+    <name>throttle-spring-boot-starter</name>
+    <description>Spring Boot starter for throttle: annotation-driven rate limiting with AOP,
+        SpEL key resolution and fallback support. Compatible with Spring Boot 3.x and 4.x.</description>
+
+    <properties>
+        <!-- Spring Framework 6/7 的字节码基线为 Java 17，starter 随之 -->
+        <maven.compiler.release>17</maven.compiler.release>
+        <automatic.module.name>io.github.dingzihang.throttle.spring</automatic.module.name>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!--
+              编译基线 BOM。Spring 依赖全部 provided，运行时版本由用户工程的
+              Boot BOM 决定；CI 通过 -Dspring-boot.version=4.x 覆盖以验证兼容性。
+            -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- 核心库：限流算法与 SPI 契约，传递给用户的运行时依赖 -->
+        <dependency>
+            <groupId>io.github.dingzihang</groupId>
+            <artifactId>throttle-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- 节流器注册表的容量上限与空闲过期淘汰（防动态 key 无限增长）。
+             零传递依赖的小 jar，版本由上方 Boot BOM 统一管理，
+             与宿主应用的 Caffeine（如启用 spring.cache）天然对齐 -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
+        <!-- Spring 依赖全部 provided：不向用户传递版本，适配 Boot 3.x / 4.x -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-aop</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- 日志门面：Boot 宿主必带 SLF4J，版本由其 BOM 决定，不向下传递 -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- 生成 application.yml 配置元数据，不参与运行时 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <scope>provided</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- AOP 能力由上方 provided 的 spring-aop + aspectjweaver 提供，
+             不引 Boot 的 AOP starter：其坐标在 Boot 3（starter-aop）与
+             Boot 4（starter-aspectj）间不一致，会破坏双版本矩阵 -->
+    </dependencies>
+
+    <build>
+        <resources>
+            <!-- 将 LICENSE/NOTICE 内嵌到 jar 的 META-INF 下，便于下游用户查看许可声明 -->
+            <resource>
+                <directory>${maven.multiModuleProjectDirectory}</directory>
+                <includes>
+                    <include>LICENSE</include>
+                    <include>NOTICE</include>
+                </includes>
+                <targetPath>META-INF</targetPath>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <!-- 保留方法参数名，保证 SpEL 按参数名取值不依赖调试信息 -->
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

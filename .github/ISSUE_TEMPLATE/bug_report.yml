@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a defect in throttle
+labels: [ bug ]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report a bug!
+  - type: input
+    id: version
+    attributes:
+      label: throttle version
+      placeholder: e.g. 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: jdk
+    attributes:
+      label: JDK version and OS
+      placeholder: e.g. Temurin 17 on Ubuntu 22.04
+    validations:
+      required: true
+  - type: dropdown
+    id: algorithm
+    attributes:
+      label: Algorithm involved
+      options:
+        - Token bucket
+        - Leaky bucket
+        - Fixed window
+        - Sliding window
+        - Not sure / all
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproducible example
+      description: Ideally a failing JUnit test or a short code snippet.
+      render: java
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true

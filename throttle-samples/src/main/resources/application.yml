@@ -1,0 +1,33 @@
+# 示例应用配置
+server:
+  port: 8080
+
+# starter 配置：algorithm（全局算法，默认 token-bucket）与 provider（提供者）正交，
+# 另有 enabled（总开关）、order（切面优先级）；限额/周期在 @Throttle 注解上按方法指定
+throttle:
+  enabled: true
+  algorithm: token-bucket   # 纯算法名（token-bucket / leaky-bucket / fixed-window / sliding-window），可省略
+  provider: memory           # memory（默认）| redis；切 redis 需引入 throttle-redis 并配置连接
+
+# 开启组件的判定明细日志（通过/拒绝、许可数、重试等待建议），便于观察限流行为
+logging:
+  level:
+    io.github.dingzihang.throttle: debug
+
+# 自定义提供者演示：两种注册路径均用 fixed-window 算法，仅提供者不同，限流行为一致
+---
+spring:
+  config:
+    activate:
+      on-profile: spi-store
+throttle:
+  algorithm: fixed-window
+  provider: spi-store   # SPI 路径：工厂经 META-INF/services 注册
+---
+spring:
+  config:
+    activate:
+      on-profile: bean-store
+throttle:
+  algorithm: fixed-window
+  provider: bean-store  # Bean 路径：工厂仅声明为 @Bean，无需 services 文件

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright 2026 the original author or authors.
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     https://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.dingzihang</groupId>
+        <artifactId>throttle</artifactId>
+        <version>0.1.0</version>
+    </parent>
+
+    <artifactId>throttle-samples</artifactId>
+    <packaging>jar</packaging>
+
+    <name>throttle-samples</name>
+    <description>Runnable usage samples: core programmatic API, Spring Boot annotation-driven
+        limiting and Redis distributed limiting. Not published to Maven Central.</description>
+
+    <properties>
+        <!-- 示例含 Boot 应用，采用 Java 17 基线 -->
+        <maven.compiler.release>17</maven.compiler.release>
+        <!-- 示例固定演示 Boot 3.5：Boot 4 将 starter-aop 改名为 starter-aspectj，
+             示例不随 -Dspring-boot.version 兼容性矩阵漂移（starter 本体另行验证 4.x） -->
+        <samples.spring-boot.version>3.5.16</samples.spring-boot.version>
+        <automatic.module.name>io.github.dingzihang.throttle.samples</automatic.module.name>
+        <!-- 示例模块不发布：跳过 deploy、GPG 签名与 sources/javadoc 附件 -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <gpg.skip>true</gpg.skip>
+        <maven.source.skip>true</maven.source.skip>
+        <maven.javadoc.skip>true</maven.javadoc.skip>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${samples.spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.dingzihang</groupId>
+            <artifactId>throttle-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.dingzihang</groupId>
+            <artifactId>throttle-spring-boot-starter</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.dingzihang</groupId>
+            <artifactId>throttle-redis</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- throttle-redis 的 Lettuce 为 optional：示例使用默认执行器，
+             需显式携带（版本由 Boot BOM 管理） -->
+        <dependency>
+            <groupId>io.lettuce</groupId>
+            <artifactId>lettuce-core</artifactId>
+        </dependency>
+
+        <!-- starter 的 Spring 依赖为 provided，示例应用自行携带运行时 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- 保留方法参数名：@PathVariable 与 SpEL key（#userId）依赖它，与 Boot 官方父 POM 行为一致 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+            <!-- 发布保险：release profile 下本模块产物不进入中央仓库上传包（需插件 ≥0.9.0） -->
+            <plugin>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <configuration>
+                    <skipPublishing>true</skipPublishing>
+                </configuration>
+            </plugin>
+            <!-- 打成可执行 jar，便于直接运行 starter 示例应用 -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${samples.spring-boot.version}</version>
+                <configuration>
+                    <mainClass>io.github.dingzihang.throttle.samples.StarterSampleApplication</mainClass>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

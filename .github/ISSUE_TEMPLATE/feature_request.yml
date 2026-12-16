@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an idea for throttle
+labels: [ enhancement ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please describe the use case first. Keep in mind the project goals:
+        zero runtime dependencies, Java 8 baseline, in-process throttling.
+  - type: textarea
+    id: usecase
+    attributes:
+      label: Use case / problem
+      description: What are you trying to achieve that is hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API or behaviour
+      description: Optional sketch of how the feature could look.
+      render: java
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
